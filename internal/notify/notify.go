@@ -46,9 +46,13 @@ func (n *SMSNotifier) Send(to, body string) error {
 	return nil
 }
 
-// Messages returns a snapshot of all sent messages.
+// Messages returns a snapshot of all sent messages.  The snapshot is an
+// independent copy, so callers may rewrite the entries they receive without
+// touching the log kept here.
 func (n *SMSNotifier) Messages() []Message {
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	return n.messages[:len(n.messages):len(n.messages)]
+	cp := make([]Message, len(n.messages))
+	copy(cp, n.messages)
+	return cp
 }
